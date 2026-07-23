@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Copilot Bridge Chatbot</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { font-size: 1.25rem; }
+    .status { font-size: 0.85rem; color: #666; margin-bottom: 1rem; }
+    .status.ok { color: #1a7f37; }
+    .messages { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; min-height: 200px; margin-bottom: 1rem; }
+    .msg { margin-bottom: 0.75rem; white-space: pre-wrap; }
+    .msg .role { font-weight: 600; display: block; font-size: 0.8rem; color: #888; }
+    .msg.user .role { color: #0969da; }
+    .msg.assistant .role { color: #8250df; }
+    .alert { padding: 0.5rem 0.75rem; border-radius: 6px; margin-bottom: 0.5rem; font-size: 0.9rem; }
+    .alert.error { background: #ffebe9; color: #82071e; }
+    .alert.success { background: #dafbe1; color: #116329; }
+    form.row { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
+    input[type=text], input[type=password] { flex: 1; padding: 0.5rem; border: 1px solid #ccc; border-radius: 6px; }
+    button { padding: 0.5rem 1rem; border: 1px solid #ccc; border-radius: 6px; background: #f6f8fa; cursor: pointer; }
+    button:hover { background: #eaeef2; }
+  </style>
+</head>
+<body>
+  <h1>Copilot Bridge Chatbot</h1>
+  <p class="status">Bridge: {{ bridge_url }}</p>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert {% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="messages">
+    {% for entry in history %}
+      <div class="msg {{ entry.role }}">
+        <span class="role">{{ entry.role }}</span>{{ entry.content }}
+      </div>
+    {% empty %}
+      <p style="color:#999;">No messages yet. Ask something below.</p>
+    {% endfor %}
+  </div>
+
+  <form class="row" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="send">
+    <input type="text" name="prompt" placeholder="Ask Copilot something..." autocomplete="off" autofocus>
+    <button type="submit">Send</button>
+  </form>
+
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="clear">
+    <button type="submit">Clear conversation</button>
+  </form>
+</body>
+</html>
